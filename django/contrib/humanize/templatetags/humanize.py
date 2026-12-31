@@ -1,5 +1,5 @@
 import re
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, time
 from decimal import Decimal, InvalidOperation
 
 from django import template
@@ -306,6 +306,8 @@ class NaturalTimeFormatter:
     def string_for(cls, value, depth=2):
         if not isinstance(value, date):  # datetime is a subclass of date
             return value
+        if type(value) is date:
+            value = datetime.combine(value, time.min)
 
         now = datetime.now(UTC if is_aware(value) else None)
         if value < now:

@@ -570,6 +570,27 @@ class HumanizeTests(SimpleTestCase):
         finally:
             humanize.datetime = orig_humanize_datetime
 
+    def test_naturaltime_with_date(self):
+        # Plain dates are treated as midnight.
+        test_list = [
+            datetime.date(2012, 3, 8),
+            datetime.date(2012, 3, 9),
+            datetime.date(2012, 3, 10),
+        ]
+        result_list = [
+            "1\xa0day, 22\xa0hours ago",
+            "22\xa0hours ago",
+            "an hour from now",
+        ]
+        orig_humanize_datetime, humanize.datetime = humanize.datetime, MockDateTime
+        try:
+            with translation.override("en"):
+                self.humanize_tester(test_list, result_list, "naturaltime")
+                with override_settings(USE_TZ=True):
+                    self.humanize_tester(test_list, result_list, "naturaltime")
+        finally:
+            humanize.datetime = orig_humanize_datetime
+
     def test_naturaltime_depth(self):
         test_list = [
             now,
